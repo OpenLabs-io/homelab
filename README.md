@@ -45,7 +45,6 @@ A production-style home server environment I designed, built, and maintain. It r
 - **A status page that lied:** the "waking up…" page reported *"no response after 5 minutes"* for a machine that booted in 30 seconds — every time. The page is served over HTTPS and polled a plain-HTTP endpoint, so the browser blocked it as mixed active content and an empty `catch` swallowed the error. Moved the cross-origin hop server-side and gave the page a same-origin path. [Write-up](docs/runbooks/https-page-polling-http-endpoint-mixed-content.md)
 - **Supply-chain triage:** audited my installed AUR packages against published indicators of compromise during the June 2026 AUR supply-chain attack — reviewing PKGBUILD diffs is now standard practice before any install.
 - **A bypass in my own LLM command gate:** the classifier that lets the local model use `curl` compared whole tokens, but curl accepts short options clustered and with the value attached — so `curl -T file` was refused while `curl -sTfile` uploaded the service's own credentials to an arbitrary host. Caught on an adversarial review pass before it reached the second machine; fixed by expanding option clusters the way curl's own parser does, and covered by a 134-case regression suite. [Write-up](docs/runbooks/llm-command-gate-curl-flag-bypass.md)
-- **Firmware port to unsupported hardware:** got ESP32 Marauder running on an ESP32-C5 "Cheap Yellow Display" that mainline doesn't support — IDed the silicon with esptool (dual-band C5, not a plain ESP32), stood up the C5 toolchain, and wrote a new board profile for its display, resistive touch, and 5 GHz radio. Cleared two build conflicts that only surface when a C5 radio is combined with a classic-CYD display: an SD class member masked by `#if` precedence, and a `#define` clobbering an `enum`. Verified on hardware with live 5 GHz scanning. [Write-up](docs/runbooks/porting-marauder-esp32-c5-cyd.md)
 
 Full write-ups — symptom, root cause, exact commands, and the lesson — live in [`docs/runbooks/`](docs/runbooks/).
 
@@ -85,7 +84,6 @@ accepted rather than solved: [`docs/local-ai.md`](docs/local-ai.md).
 configs/     Sanitized Docker Compose files for each stack + Unbound config
 docs/        Runbooks (root-caused fixes), architecture decisions, maintenance notes,
              the storage/ZFS reference, and the local-AI design write-up
-projects/    Standalone hardware/firmware projects (e.g. the ESP32-C5 Marauder port)
 scripts/     Config backup + sanitization tooling
 ```
 
