@@ -8,6 +8,41 @@ Full write-up — hardware ID, toolchain, the two build bugs, and verification �
 is in the runbook:
 [`../../docs/runbooks/porting-marauder-esp32-c5-cyd.md`](../../docs/runbooks/porting-marauder-esp32-c5-cyd.md).
 
+## Flash the prebuilt firmware (no building required)
+
+If you have this exact board, you can flash the ready-made binary in
+[`firmware/`](firmware/) — no toolchain, no compiling.
+
+> **This build is for the RockBase NM-CYD-C5 only.** Flashing it to a different
+> ESP32/CYD board will not work and can leave the display blank. Confirm your
+> chip first: `esptool --port <PORT> flash-id` should report **ESP32-C5**.
+
+**1. Install esptool** (needs Python): `pip install esptool`
+
+**2. (Optional) verify the download:**
+```bash
+cd firmware && sha256sum -c SHA256SUMS.txt
+```
+
+**3. Flash it** — single merged image, written at offset `0x0`:
+```bash
+esptool --chip esp32c5 --baud 921600 --before default_reset --after hard_reset \
+  write_flash 0x0 firmware/esp32_marauder_v1.21.1_nm_cyd_c5.merged.bin
+```
+Replace nothing else — the port is auto-detected (or add `--port /dev/ttyUSB0`
+/ `--port COMx`). The board enumerates over its CH340 USB-UART port. On reset it
+boots straight into Marauder.
+
+**No command line?** The merged image also works with a browser flasher
+(e.g. [esptool-js](https://espressif.github.io/esptool-js/) or the Adafruit
+WebSerial ESPTool): connect, add the `.merged.bin` at offset `0x0`, and flash.
+
+## Responsible use
+
+ESP32 Marauder is a Wi-Fi/BLE **security-research and education** tool. Only use
+it on networks and devices you own or have explicit permission to test. You are
+responsible for complying with local law.
+
 ## Hardware
 
 | | |
